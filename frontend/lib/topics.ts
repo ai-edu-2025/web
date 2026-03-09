@@ -69,7 +69,7 @@ export const TOPICS: Topic[] = [
     title: "Java",
     description: "Core Java, OOP, generics, concurrency, JVM internals, and common interview patterns.",
     icon: "☕",
-    quizCount: 2,
+    quizCount: 7,
     codeCount: 0,
     difficulty: "Intermediate",
   },

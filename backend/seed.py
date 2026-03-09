@@ -318,6 +318,114 @@ QUESTIONS = [
             "It also explains why you cannot create `new T[]` or use `T.class` directly inside a generic class."
         ),
     },
+    {
+        "topic": "java",
+        "subtopic": "concurrency",
+        "difficulty": "medium",
+        "type": "single_choice",
+        "prompt": "What is the difference between `synchronized` and `volatile` in Java?",
+        "choices": [
+            {"id": "a", "text": "`volatile` guarantees atomicity for compound operations like `i++`; `synchronized` does not."},
+            {"id": "b", "text": "`volatile` ensures visibility of changes across threads but does NOT guarantee atomicity; `synchronized` guarantees both visibility and atomicity."},
+            {"id": "c", "text": "Both `volatile` and `synchronized` provide the same guarantees — `volatile` is just a lighter-weight alternative."},
+            {"id": "d", "text": "`synchronized` prevents the JVM from caching a variable in a register; `volatile` does not."},
+        ],
+        "correct_answers": ["b"],
+        "explanation": (
+            "`volatile` tells the JVM not to cache the variable locally — every read goes straight to main memory, ensuring visibility. "
+            "However it does NOT make compound operations atomic. `i++` (read-modify-write) on a volatile field is still a race condition. "
+            "`synchronized` blocks acquire a monitor lock, which enforces both mutual exclusion (atomicity) and a happens-before relationship (visibility). "
+            "Use `volatile` for simple flags; use `synchronized` or `java.util.concurrent` atomics for compound operations."
+        ),
+    },
+    {
+        "topic": "java",
+        "subtopic": "collections",
+        "difficulty": "easy",
+        "type": "single_choice",
+        "prompt": "Which of the following is the correct complexity for `HashMap.get()` in the average case?",
+        "choices": [
+            {"id": "a", "text": "O(1)"},
+            {"id": "b", "text": "O(log n)"},
+            {"id": "c", "text": "O(n)"},
+            {"id": "d", "text": "O(n log n)"},
+        ],
+        "correct_answers": ["a"],
+        "explanation": (
+            "HashMap uses an array of buckets indexed by `hashCode() % capacity`. "
+            "In the average case with a good hash function and low load factor, lookups are O(1). "
+            "In the worst case (all keys collide into one bucket) it degrades to O(n) — or O(log n) in Java 8+ "
+            "when a bucket's linked list converts to a red-black tree after 8 entries."
+        ),
+    },
+    {
+        "topic": "java",
+        "subtopic": "exceptions",
+        "difficulty": "easy",
+        "type": "single_choice",
+        "prompt": "Which statement about checked vs. unchecked exceptions in Java is correct?",
+        "choices": [
+            {"id": "a", "text": "Checked exceptions extend `RuntimeException`; unchecked exceptions extend `Exception`."},
+            {"id": "b", "text": "Unchecked exceptions must be declared in a method's `throws` clause or caught."},
+            {"id": "c", "text": "Checked exceptions must be either caught or declared in the method signature with `throws`; unchecked exceptions (subclasses of `RuntimeException`) do not."},
+            {"id": "d", "text": "`Error` subclasses are checked exceptions and must always be handled."},
+        ],
+        "correct_answers": ["c"],
+        "explanation": (
+            "Java's exception hierarchy: `Throwable` → `Exception` (checked) and `Error` (unchecked). "
+            "`RuntimeException` and its subclasses (e.g., `NullPointerException`, `IllegalArgumentException`) are unchecked — "
+            "the compiler does not force you to handle or declare them. "
+            "All other `Exception` subclasses are checked — the compiler requires a `catch` block or a `throws` declaration. "
+            "`Error` subclasses (e.g., `OutOfMemoryError`) are also unchecked and generally not meant to be caught."
+        ),
+    },
+    {
+        "topic": "java",
+        "subtopic": "memory model",
+        "difficulty": "hard",
+        "type": "single_choice",
+        "prompt": (
+            "In Java, what happens to an object when it is no longer reachable from any GC root?\n\n"
+            "Assume the object does NOT override `finalize()`."
+        ),
+        "choices": [
+            {"id": "a", "text": "It is immediately freed from memory as soon as the last reference is set to null."},
+            {"id": "b", "text": "It becomes eligible for garbage collection and will be reclaimed at some unspecified future time by the GC."},
+            {"id": "c", "text": "It is moved to a special 'dead objects' heap region and freed at the next full GC cycle."},
+            {"id": "d", "text": "It remains in memory until the JVM shuts down, since Java has no deterministic destruction."},
+        ],
+        "correct_answers": ["b"],
+        "explanation": (
+            "Java uses a tracing garbage collector — objects are collected when they are no longer reachable from GC roots "
+            "(stack variables, static fields, JNI references). "
+            "Setting a reference to null does not immediately free memory; it just removes one reference. "
+            "The GC decides *when* to reclaim unreachable objects — this could be milliseconds or minutes later. "
+            "This is why Java has no deterministic destructor (`finalize()` was deprecated in Java 9 and removed in Java 18)."
+        ),
+    },
+    {
+        "topic": "java",
+        "subtopic": "oop",
+        "difficulty": "medium",
+        "type": "multi_choice",
+        "prompt": (
+            "Which of the following are true about Java `interface` vs `abstract class`? "
+            "Select ALL correct statements."
+        ),
+        "choices": [
+            {"id": "a", "text": "A class can implement multiple interfaces but can only extend one abstract class."},
+            {"id": "b", "text": "An abstract class can have instance fields; an interface cannot (prior to Java 8)."},
+            {"id": "c", "text": "Interfaces can have `default` and `static` methods with implementations since Java 8."},
+            {"id": "d", "text": "An abstract class must declare at least one abstract method."},
+        ],
+        "correct_answers": ["a", "b", "c"],
+        "explanation": (
+            "A (✓): Java supports single class inheritance but multiple interface implementation — the key design for mixin-style composition. "
+            "B (✓): Abstract classes are classes — they can have state (instance fields, constructors). Interfaces only have implicitly `public static final` constants. "
+            "C (✓): Java 8 added `default` methods (with body) and `static` methods to interfaces, enabling evolution of existing interfaces without breaking implementors. "
+            "D (✗): An abstract class does NOT need to declare any abstract methods. It simply cannot be instantiated directly — useful when you want to prevent direct instantiation while providing a base implementation."
+        ),
+    },
 ]
 
 
@@ -331,7 +439,7 @@ async def seed():
             session.add(Question(**q))
         await session.commit()
 
-    print(f"✅ Seeded {len(QUESTIONS)} questions across all 9 topics.")
+    print(f"✅ Seeded {len(QUESTIONS)} questions.")
 
 
 if __name__ == "__main__":
