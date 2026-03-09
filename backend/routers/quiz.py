@@ -1,15 +1,18 @@
 """Quiz endpoints.
 
-GET  /quiz/{topic}           — list questions for a topic (no correct_answers)
-GET  /quiz/{topic}/{id}      — single question detail (no correct_answers)
-POST /quiz/{topic}/{id}/submit — submit answer, returns result + correct_answers + explanation
+GET  /quiz/{topic}                  — list questions for a topic (no correct_answers)
+GET  /quiz/{topic}/session          — adaptive weighted session (no correct_answers)
+GET  /quiz/{topic}/{id}             — single question detail (no correct_answers)
+POST /quiz/{topic}/{id}/submit      — submit answer, returns result + correct_answers + explanation
 """
 
 from __future__ import annotations
 
+import random
 import uuid
+from collections import defaultdict
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +21,7 @@ from models import Question, Submission
 from schemas import (
     QuestionDetail,
     QuestionSummary,
+    SessionResponse,
     SubmitQuizRequest,
     SubmitQuizResponse,
 )
@@ -48,6 +52,104 @@ async def list_questions(topic: str, db: AsyncSession = Depends(get_db)):
         select(Question).where(Question.topic == topic).order_by(Question.created_at)
     )
     return result.scalars().all()
+
+
+@router.get("/{topic}/session", response_model=SessionResponse)
+async def get_session(
+    topic: str,
+    user_id: uuid.UUID | None = Query(default=None),
+    limit: int = Query(default=10, ge=1, le=50),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return a weighted-sampled ordered question pool for an adaptive quiz session.
+
+    Weight formula per tag: 1 + (1 - accuracy) * 3  → range [1, 4]
+    Unknown tags (no history): weight 2.0
+    No history at all: uniform weight 1.0
+    """
+    _validate_topic(topic)
+
+    # 1. Fetch all quiz questions for topic
+    result = await db.execute(
+        select(Question).where(
+            Question.topic == topic,
+            Question.type.in_(["single_choice", "multi_choice"]),
+        )
+    )
+    pool: list[Question] = list(result.scalars().all())
+    if not pool:
+        return []
+
+    # 2. Compute per-tag accuracy from user history
+    tag_accuracy: dict[str, tuple[int, int]] = {}  # tag → (correct, total)
+    has_history = False
+
+    if user_id is not None:
+        question_ids = [q.id for q in pool]
+        sub_result = await db.execute(
+            select(Submission).where(
+                Submission.user_id == user_id,
+                Submission.question_id.in_(question_ids),
+            )
+        )
+        submissions = sub_result.scalars().all()
+
+        if submissions:
+            has_history = True
+            # Map question_id → tags
+            id_to_tags = {q.id: (q.tags or []) for q in pool}
+            tag_counts: dict[str, list[int, int]] = defaultdict(lambda: [0, 0])
+            for sub in submissions:
+                for tag in id_to_tags.get(sub.question_id, []):
+                    tag_counts[tag][1] += 1  # total
+                    if sub.result == "correct":
+                        tag_counts[tag][0] += 1  # correct
+            tag_accuracy = {t: (v[0], v[1]) for t, v in tag_counts.items()}
+
+    # 3. Compute weight per question
+    def question_weight(q: Question) -> float:
+        tags = q.tags or []
+        if not tags:
+            return 2.0 if has_history else 1.0
+        if not has_history:
+            return 1.0
+        weights = []
+        for tag in tags:
+            if tag in tag_accuracy:
+                correct, total = tag_accuracy[tag]
+                accuracy = correct / total
+                weights.append(1.0 + (1.0 - accuracy) * 3.0)
+            else:
+                weights.append(2.0)  # unknown tag — slight boost
+        return sum(weights) / len(weights)
+
+    # 4. Weighted sample WITHOUT replacement
+    remaining = list(pool)
+    selected: list[Question] = []
+    target = min(limit, len(remaining))
+
+    while len(selected) < target and remaining:
+        weights = [question_weight(q) for q in remaining]
+        (chosen,) = random.choices(remaining, weights=weights, k=1)
+        selected.append(chosen)
+        remaining.remove(chosen)
+
+    # 5. Build response — correct_answers excluded
+    return [
+        QuestionDetail(
+            id=q.id,
+            topic=q.topic,
+            subtopic=q.subtopic,
+            difficulty=q.difficulty,
+            type=q.type,
+            prompt=q.prompt,
+            tags=q.tags or [],
+            choices=q.choices,
+            starter_code=q.starter_code,
+            test_cases=None,
+        )
+        for q in selected
+    ]
 
 
 @router.get("/{topic}/{question_id}", response_model=QuestionDetail)

@@ -84,6 +84,10 @@ class SubmitCodeResponse(BaseModel):
     memory_kb: int | None = None
 
 
+# Session (adaptive question pool)
+SessionResponse = list[QuestionDetail]
+
+
 # ---------------------------------------------------------------------------
 # AI Hint
 # ---------------------------------------------------------------------------
