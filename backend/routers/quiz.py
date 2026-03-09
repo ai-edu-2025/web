@@ -32,6 +32,7 @@ VALID_TOPICS = {
     "cuda",
     "system-design",
     "mlops",
+    "java",
 }
 
 

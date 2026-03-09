@@ -274,6 +274,50 @@ QUESTIONS = [
             "surpassing a baseline or the current production model. Training loss alone is insufficient."
         ),
     },
+    # ── java ─────────────────────────────────────────────────────────────────
+    {
+        "topic": "java",
+        "subtopic": "object equality",
+        "difficulty": "medium",
+        "type": "single_choice",
+        "prompt": (
+            "Which statement correctly describes the `equals()` / `hashCode()` contract in Java?\n\n"
+            "Assume `a` and `b` are non-null objects."
+        ),
+        "choices": [
+            {"id": "a", "text": "If `a.hashCode() == b.hashCode()`, then `a.equals(b)` must return `true`."},
+            {"id": "b", "text": "If `a.equals(b)` returns `true`, then `a.hashCode() == b.hashCode()` must hold."},
+            {"id": "c", "text": "`equals()` and `hashCode()` are independent — overriding one does not require overriding the other."},
+            {"id": "d", "text": "Two objects with different memory addresses can never be equal."},
+        ],
+        "correct_answers": ["b"],
+        "explanation": (
+            "The contract requires: if `a.equals(b)` is `true`, then `a.hashCode()` must equal `b.hashCode()`. "
+            "The converse is not required — hash collisions (different objects with the same hash) are allowed. "
+            "Violating this contract breaks `HashMap`, `HashSet`, and any hash-based collection. "
+            "Whenever you override `equals()` you must also override `hashCode()`."
+        ),
+    },
+    {
+        "topic": "java",
+        "subtopic": "generics",
+        "difficulty": "medium",
+        "type": "single_choice",
+        "prompt": "What is **type erasure** in Java generics?",
+        "choices": [
+            {"id": "a", "text": "The JVM removes generic type parameters at runtime and replaces them with `Object` (or their bounds), making generics a compile-time-only feature."},
+            {"id": "b", "text": "The compiler converts all generic types to their primitive equivalents at compile time."},
+            {"id": "c", "text": "The JVM performs runtime type checks on every generic method call to ensure type safety."},
+            {"id": "d", "text": "Autoboxing automatically converts between generic types and their wrapper classes."},
+        ],
+        "correct_answers": ["a"],
+        "explanation": (
+            "Type erasure means the Java compiler removes generic type information after type-checking. "
+            "At runtime, `List<String>` and `List<Integer>` are both just `List` — you cannot do `instanceof List<String>`. "
+            "This design preserved backward compatibility with pre-generics Java bytecode. "
+            "It also explains why you cannot create `new T[]` or use `T.class` directly inside a generic class."
+        ),
+    },
 ]
 
 
@@ -287,7 +331,7 @@ async def seed():
             session.add(Question(**q))
         await session.commit()
 
-    print(f"✅ Seeded {len(QUESTIONS)} questions across all 7 topics.")
+    print(f"✅ Seeded {len(QUESTIONS)} questions across all 9 topics.")
 
 
 if __name__ == "__main__":

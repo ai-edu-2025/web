@@ -64,4 +64,13 @@ export const TOPICS: Topic[] = [
     codeCount: 0,
     difficulty: "Intermediate",
   },
+  {
+    slug: "java",
+    title: "Java",
+    description: "Core Java, OOP, generics, concurrency, JVM internals, and common interview patterns.",
+    icon: "☕",
+    quizCount: 2,
+    codeCount: 0,
+    difficulty: "Intermediate",
+  },
 ];

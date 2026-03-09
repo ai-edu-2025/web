@@ -71,6 +71,13 @@ async def test_list_questions_unknown_topic_returns_404(client):
     assert resp.status_code == 404
 
 
+async def test_java_topic_is_valid(client):
+    """java is a registered topic — empty list is still 200, not 404."""
+    resp = await client.get("/quiz/java")
+    assert resp.status_code == 200
+    assert isinstance(resp.json(), list)
+
+
 # ── Detail endpoint ──────────────────────────────────────────────────────────
 
 
