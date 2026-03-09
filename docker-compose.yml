@@ -39,6 +39,7 @@ services:
 
   judge0:
     image: judge0/judge0:latest
+    platform: linux/amd64
     ports:
       - "2358:2358"
     depends_on:
@@ -54,6 +55,7 @@ services:
 
   judge0-workers:
     image: judge0/judge0:latest
+    platform: linux/amd64
     command: ["./scripts/workers"]
     depends_on:
       - judge0

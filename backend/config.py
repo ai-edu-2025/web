@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     JUDGE0_URL: str = "http://localhost:2358"
     ANTHROPIC_API_KEY: str = ""
     SECRET_KEY: str = "changeme"
+    ALLOWED_ORIGINS: list[str] = ["http://localhost:3000"]
 
 
 settings = Settings()

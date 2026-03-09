@@ -1,5 +1,5 @@
-import sys
 import os
+import sys
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
@@ -11,12 +11,11 @@ from alembic import context
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 # Import application models so autogenerate can detect schema changes.
-from models import Base  # noqa: E402  (import after sys.path tweak)
-
 # Derive a synchronous psycopg2 URL from the async asyncpg URL stored in
 # application settings.  Alembic uses a regular sync engine, so we swap the
 # driver prefix.
 from config import settings  # noqa: E402
+from models import Base  # noqa: E402  (import after sys.path tweak)
 
 _async_url: str = settings.DATABASE_URL
 # Replace asyncpg driver with psycopg2 for sync Alembic use.
