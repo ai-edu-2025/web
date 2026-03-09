@@ -101,3 +101,31 @@ class HintRequest(BaseModel):
 
 class HintResponse(BaseModel):
     hint: str
+
+
+# ---------------------------------------------------------------------------
+# AI Coach
+# ---------------------------------------------------------------------------
+
+
+class TagPerformance(BaseModel):
+    tag: str
+    correct: int
+    total: int
+
+
+class CoachRequest(BaseModel):
+    topic: str
+    tag_performance: list[TagPerformance]
+    recent_wrong_prompts: list[str] = []  # capped to 5 before sending to Claude
+
+
+class CoachResource(BaseModel):
+    title: str
+    type: str  # "book" | "video" | "article" | "course"
+    why: str
+
+
+class CoachResponse(BaseModel):
+    summary: str
+    resources: list[CoachResource]
