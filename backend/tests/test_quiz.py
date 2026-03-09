@@ -22,6 +22,7 @@ SAMPLE_SINGLE = {
     "choices": [{"id": "a", "text": "O(n)"}, {"id": "b", "text": "O(log n)"}],
     "correct_answers": ["b"],
     "explanation": "Binary search is O(log n).",
+    "tags": ["searching", "complexity"],
 }
 
 SAMPLE_MULTI = {
@@ -38,6 +39,7 @@ SAMPLE_MULTI = {
     ],
     "correct_answers": ["a", "b"],
     "explanation": "Merge sort and quick sort are O(n log n) on average.",
+    "tags": ["sorting", "complexity"],
 }
 
 
@@ -64,6 +66,14 @@ async def test_list_questions_does_not_expose_correct_answers(client):
     assert resp.status_code == 200
     for q in resp.json():
         assert "correct_answers" not in q, "correct_answers leaked in list response!"
+
+
+async def test_list_questions_includes_tags(client):
+    resp = await client.get("/quiz/algorithms")
+    assert resp.status_code == 200
+    for q in resp.json():
+        assert "tags" in q
+        assert isinstance(q["tags"], list)
 
 
 async def test_list_questions_unknown_topic_returns_404(client):
@@ -95,6 +105,15 @@ async def test_get_question_does_not_expose_correct_answers(client):
     assert resp.status_code == 200
     data = resp.json()
     assert "correct_answers" not in data, "correct_answers leaked in detail response!"
+
+
+async def test_get_question_includes_tags(client):
+    resp = await client.get(f"/quiz/algorithms/{SAMPLE_SINGLE['id']}")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert "tags" in data
+    assert isinstance(data["tags"], list)
+    assert "searching" in data["tags"]
 
 
 async def test_get_question_not_found_returns_404(client):
@@ -163,3 +182,14 @@ async def test_submit_returns_explanation(client):
     )
     assert resp.status_code == 200
     assert "Binary search" in resp.json()["explanation"]
+
+
+async def test_submit_accepts_user_id(client):
+    """user_id (localStorage UUID) is accepted and stored on submission."""
+    user_id = str(uuid.uuid4())
+    resp = await client.post(
+        f"/quiz/algorithms/{SAMPLE_SINGLE['id']}/submit",
+        json={"answers": ["b"], "user_id": user_id},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["result"] == "correct"

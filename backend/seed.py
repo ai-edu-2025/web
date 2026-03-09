@@ -22,6 +22,7 @@ QUESTIONS = [
     {
         "topic": "algorithms",
         "subtopic": "binary search",
+        "tags": ['searching', 'complexity', 'divide-and-conquer'],
         "difficulty": "medium",
         "type": "single_choice",
         "prompt": "What is the time complexity of binary search on a sorted array of *n* elements?",
@@ -37,6 +38,7 @@ QUESTIONS = [
     {
         "topic": "algorithms",
         "subtopic": "two pointers",
+        "tags": ['searching', 'arrays', 'two-pointers'],
         "difficulty": "easy",
         "type": "coding",
         "prompt": (
@@ -57,6 +59,7 @@ QUESTIONS = [
     {
         "topic": "data-structures",
         "subtopic": "hash map",
+        "tags": ['hash-map', 'complexity', 'lookup'],
         "difficulty": "easy",
         "type": "single_choice",
         "prompt": "What is the average-case time complexity of a lookup in a hash map?",
@@ -72,6 +75,7 @@ QUESTIONS = [
     {
         "topic": "data-structures",
         "subtopic": "stack",
+        "tags": ['stack', 'arrays', 'bracket-matching'],
         "difficulty": "easy",
         "type": "coding",
         "prompt": (
@@ -93,6 +97,7 @@ QUESTIONS = [
     {
         "topic": "ml",
         "subtopic": "gradient descent",
+        "tags": ['optimization', 'training', 'gradient-descent'],
         "difficulty": "medium",
         "type": "single_choice",
         "prompt": "In gradient descent, the learning rate controls what?",
@@ -111,6 +116,7 @@ QUESTIONS = [
     {
         "topic": "ml",
         "subtopic": "linear regression",
+        "tags": ['regression', 'metrics', 'loss-functions'],
         "difficulty": "easy",
         "type": "coding",
         "prompt": (
@@ -130,6 +136,7 @@ QUESTIONS = [
     {
         "topic": "deep-learning",
         "subtopic": "activation functions",
+        "tags": ['activation-functions', 'vanishing-gradient', 'neural-networks'],
         "difficulty": "medium",
         "type": "multi_choice",
         "prompt": "Which of the following activation functions can suffer from the **vanishing gradient** problem?",
@@ -148,6 +155,7 @@ QUESTIONS = [
     {
         "topic": "deep-learning",
         "subtopic": "backpropagation",
+        "tags": ['backpropagation', 'activation-functions', 'math'],
         "difficulty": "medium",
         "type": "coding",
         "prompt": (
@@ -168,6 +176,7 @@ QUESTIONS = [
     {
         "topic": "cuda",
         "subtopic": "thread hierarchy",
+        "tags": ['thread-hierarchy', 'gpu-architecture', 'parallelism'],
         "difficulty": "medium",
         "type": "single_choice",
         "prompt": "In CUDA, what is the maximum number of threads per block on most modern GPUs?",
@@ -186,6 +195,7 @@ QUESTIONS = [
     {
         "topic": "cuda",
         "subtopic": "memory",
+        "tags": ['memory-model', 'shared-memory', 'gpu-architecture'],
         "difficulty": "hard",
         "type": "single_choice",
         "prompt": "Which CUDA memory type is shared among all threads in a **block** and has very low latency?",
@@ -205,6 +215,7 @@ QUESTIONS = [
     {
         "topic": "system-design",
         "subtopic": "CAP theorem",
+        "tags": ['cap-theorem', 'distributed-systems', 'consistency'],
         "difficulty": "medium",
         "type": "multi_choice",
         "prompt": "According to the **CAP theorem**, a distributed system can guarantee at most two of the three properties simultaneously. Which two does a traditional SQL database (without partitioning) typically prioritize?",
@@ -222,6 +233,7 @@ QUESTIONS = [
     {
         "topic": "system-design",
         "subtopic": "load balancing",
+        "tags": ['load-balancing', 'scalability', 'distributed-systems'],
         "difficulty": "easy",
         "type": "single_choice",
         "prompt": "Which load balancing algorithm routes each new request to the server with the **fewest active connections**?",
@@ -241,6 +253,7 @@ QUESTIONS = [
     {
         "topic": "mlops",
         "subtopic": "model versioning",
+        "tags": ['experiment-tracking', 'reproducibility', 'mlops-basics'],
         "difficulty": "easy",
         "type": "single_choice",
         "prompt": "Which MLOps practice ensures that a model's training data, code, and hyperparameters are recorded so experiments can be reproduced?",
@@ -259,6 +272,7 @@ QUESTIONS = [
     {
         "topic": "mlops",
         "subtopic": "CI/CD for ML",
+        "tags": ['ci-cd', 'model-validation', 'deployment'],
         "difficulty": "medium",
         "type": "single_choice",
         "prompt": "In a CI/CD pipeline for machine learning, what is **model validation** typically gated on before deployment?",
@@ -278,6 +292,7 @@ QUESTIONS = [
     {
         "topic": "java",
         "subtopic": "object equality",
+        "tags": ['oop', 'equals-hashcode', 'collections'],
         "difficulty": "medium",
         "type": "single_choice",
         "prompt": (
@@ -301,6 +316,7 @@ QUESTIONS = [
     {
         "topic": "java",
         "subtopic": "generics",
+        "tags": ['generics', 'type-system', 'jvm'],
         "difficulty": "medium",
         "type": "single_choice",
         "prompt": "What is **type erasure** in Java generics?",
@@ -321,6 +337,7 @@ QUESTIONS = [
     {
         "topic": "java",
         "subtopic": "concurrency",
+        "tags": ['concurrency', 'threading', 'jvm'],
         "difficulty": "medium",
         "type": "single_choice",
         "prompt": "What is the difference between `synchronized` and `volatile` in Java?",
@@ -341,6 +358,7 @@ QUESTIONS = [
     {
         "topic": "java",
         "subtopic": "collections",
+        "tags": ['collections', 'hash-map', 'complexity'],
         "difficulty": "easy",
         "type": "single_choice",
         "prompt": "Which of the following is the correct complexity for `HashMap.get()` in the average case?",
@@ -361,6 +379,7 @@ QUESTIONS = [
     {
         "topic": "java",
         "subtopic": "exceptions",
+        "tags": ['exceptions', 'error-handling', 'type-system'],
         "difficulty": "easy",
         "type": "single_choice",
         "prompt": "Which statement about checked vs. unchecked exceptions in Java is correct?",
@@ -382,6 +401,7 @@ QUESTIONS = [
     {
         "topic": "java",
         "subtopic": "memory model",
+        "tags": ['memory', 'jvm', 'garbage-collection'],
         "difficulty": "hard",
         "type": "single_choice",
         "prompt": (
@@ -406,6 +426,7 @@ QUESTIONS = [
     {
         "topic": "java",
         "subtopic": "oop",
+        "tags": ['oop', 'design-patterns', 'interface'],
         "difficulty": "medium",
         "type": "multi_choice",
         "prompt": (

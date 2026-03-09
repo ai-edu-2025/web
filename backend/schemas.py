@@ -32,6 +32,7 @@ class QuestionSummary(BaseModel):
     difficulty: str
     type: str
     prompt: str
+    tags: list[str] = []
 
 
 class QuestionDetail(QuestionSummary):
@@ -45,6 +46,7 @@ class QuestionDetail(QuestionSummary):
 
 class SubmitQuizRequest(BaseModel):
     answers: list[str]  # list of selected choice ids, e.g. ["a"] or ["a", "c"]
+    user_id: uuid.UUID | None = None  # localStorage UUID; nullable (Phase 1 no auth)
 
 
 class TestCaseResult(BaseModel):

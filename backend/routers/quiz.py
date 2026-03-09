@@ -68,6 +68,7 @@ async def get_question(topic: str, question_id: uuid.UUID, db: AsyncSession = De
         difficulty=question.difficulty,
         type=question.type,
         prompt=question.prompt,
+        tags=question.tags or [],
         choices=question.choices,
         starter_code=question.starter_code,
         test_cases=None,  # quiz questions have no test cases
@@ -99,7 +100,7 @@ async def submit_quiz(
 
     submission = Submission(
         question_id=question.id,
-        user_id=None,  # Phase 1 — no auth
+        user_id=body.user_id,  # localStorage UUID or None
         answer=body.answers,
         result=outcome,
         score=score,

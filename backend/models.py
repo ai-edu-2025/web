@@ -29,6 +29,9 @@ class Question(Base):
     type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     prompt: Mapped[str] = mapped_column(Text, nullable=False)
 
+    # Tags for adaptive session weighting (e.g. ["concurrency", "jvm"])
+    tags: Mapped[list | None] = mapped_column(JSON, nullable=True, server_default="'[]'")
+
     # Quiz-only fields (nullable for coding questions)
     choices: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     correct_answers: Mapped[dict | None] = mapped_column(JSON, nullable=True)
