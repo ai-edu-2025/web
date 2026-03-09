@@ -2,6 +2,33 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TOPICS } from "@/lib/topics";
 
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+interface QuestionSummary {
+  id: string;
+  subtopic: string;
+  difficulty: string;
+  type: string;
+  prompt: string;
+}
+
+async function fetchQuestions(slug: string): Promise<QuestionSummary[]> {
+  try {
+    const r = await fetch(`${API}/quiz/${slug}`, { next: { revalidate: 60 } });
+    if (!r.ok) return [];
+    return r.json();
+  } catch {
+    return [];
+  }
+}
+
+const difficultyBadge: Record<string, string> = {
+  easy: "bg-green-100 text-green-700",
+  medium: "bg-yellow-100 text-yellow-700",
+  hard: "bg-orange-100 text-orange-700",
+  expert: "bg-red-100 text-red-700",
+};
+
 export default async function TopicPage({
   params,
 }: {
@@ -10,6 +37,11 @@ export default async function TopicPage({
   const { topic: slug } = await params;
   const topic = TOPICS.find((t) => t.slug === slug);
   if (!topic) notFound();
+
+  const questions = await fetchQuestions(slug);
+  const quizQuestions = questions.filter(
+    (q) => q.type === "single_choice" || q.type === "multi_choice"
+  );
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -31,16 +63,43 @@ export default async function TopicPage({
           </div>
         </div>
 
-        {/* Sections */}
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold text-gray-900">📝 Quizzes</h2>
-            <p className="text-gray-500 text-sm">No quizzes available yet. Check back soon!</p>
-          </div>
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold text-gray-900">💻 Coding Challenges</h2>
-            <p className="text-gray-500 text-sm">No challenges available yet. Check back soon!</p>
-          </div>
+        {/* Quizzes */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 text-lg font-semibold text-gray-900">📝 Quizzes</h2>
+          {quizQuestions.length === 0 ? (
+            <p className="text-sm text-gray-500">No quizzes available yet. Check back soon!</p>
+          ) : (
+            <ul className="space-y-3">
+              {quizQuestions.map((q, i) => (
+                <li key={q.id}>
+                  <Link
+                    href={`/quiz/${slug}/${q.id}`}
+                    className="flex items-start justify-between gap-4 rounded-xl border border-gray-100 px-4 py-3 hover:border-blue-300 hover:bg-blue-50 transition-colors group"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-gray-800 group-hover:text-blue-700 line-clamp-2">
+                        Q{i + 1}. {q.prompt}
+                      </p>
+                      <p className="mt-1 text-xs text-gray-400">{q.subtopic}</p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${
+                        difficultyBadge[q.difficulty] ?? "bg-gray-100 text-gray-600"
+                      }`}
+                    >
+                      {q.difficulty}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Coding Challenges — placeholder */}
+        <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 text-lg font-semibold text-gray-900">💻 Coding Challenges</h2>
+          <p className="text-sm text-gray-500">No challenges available yet. Check back soon!</p>
         </div>
       </div>
     </main>
