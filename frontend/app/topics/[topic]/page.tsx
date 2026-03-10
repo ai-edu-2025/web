@@ -65,7 +65,24 @@ export default async function TopicPage({
 
         {/* Quizzes */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold text-gray-900">📝 Quizzes</h2>
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <h2 className="text-lg font-semibold text-gray-900">📝 Quizzes</h2>
+            {quizQuestions.length >= 3 ? (
+              <Link
+                href={`/quiz/${slug}/session`}
+                className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors shrink-0"
+              >
+                Start 10-Question Session →
+              </Link>
+            ) : (
+              <span
+                title="Need at least 3 questions to start a session"
+                className="cursor-not-allowed rounded-xl bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-400 shrink-0"
+              >
+                Start 10-Question Session →
+              </span>
+            )}
+          </div>
           {quizQuestions.length === 0 ? (
             <p className="text-sm text-gray-500">No quizzes available yet. Check back soon!</p>
           ) : (
