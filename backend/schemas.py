@@ -129,3 +129,36 @@ class CoachResource(BaseModel):
 class CoachResponse(BaseModel):
     summary: str
     resources: list[CoachResource]
+
+
+# ---------------------------------------------------------------------------
+# AI Generate Session
+# ---------------------------------------------------------------------------
+
+
+class SessionStartRequest(BaseModel):
+    topic: str
+    user_id: uuid.UUID | None = None
+    seed_limit: int = 10  # max DB questions to seed
+
+
+class SessionStartResponse(BaseModel):
+    session_id: str
+    questions: list[QuestionDetail]  # correct_answers excluded
+
+
+class TriggerBatchRequest(BaseModel):
+    tag_performance: list[TagPerformance] = []
+    recent_wrong_prompts: list[str] = []
+
+
+class NextQuestionResponse(BaseModel):
+    status: str  # "ok" | "pending"
+    question: QuestionDetail | None = None
+    question_key: str | None = None  # opaque key for submit
+
+
+class SubmitGeneratedRequest(BaseModel):
+    question_key: str
+    answers: list[str]
+    user_id: uuid.UUID | None = None
