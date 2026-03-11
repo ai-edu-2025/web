@@ -28,7 +28,7 @@ export default async function SessionPage({
         </nav>
 
         <h1 className="mb-6 text-2xl font-bold text-gray-900">
-          {topic.icon} {topic.title} — Adaptive Session
+          {topic.icon} {topic.title} — Quiz session
         </h1>
 
         <QuizSession

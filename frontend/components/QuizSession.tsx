@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AICoachPanel, type TagPerformance } from "./AICoachPanel";
 import { SessionHeader } from "./SessionHeader";
 import { getUserId } from "@/lib/user";
+import { appendHistory } from "@/lib/quizHistory";
 import type {
   NextQuestionResponse,
   QuestionDetail,
@@ -367,6 +368,15 @@ export function QuizSession({ topic, backHref }: { topic: string; backHref: stri
         return next;
       });
       setVerdict(res);
+
+      // Persist to client storage for topic page "Your activity"
+      appendHistory(topic, {
+        prompt: currentQuestion.prompt,
+        result: res.result,
+        at: new Date().toISOString(),
+        difficulty: currentQuestion.difficulty,
+        subtopic: currentQuestion.subtopic,
+      });
 
       // After 5 answered questions (and every 5 after that), trigger a new batch
       const newAnsweredCount = answeredCount + 1;
