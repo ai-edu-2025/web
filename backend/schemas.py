@@ -117,7 +117,7 @@ class TagPerformance(BaseModel):
 class CoachRequest(BaseModel):
     topic: str
     tag_performance: list[TagPerformance]
-    recent_wrong_prompts: list[str] = []  # capped to 5 before sending to Claude
+    recent_wrong_prompts: list[str] = []  # capped to 5 before sending to the model
 
 
 class CoachResource(BaseModel):

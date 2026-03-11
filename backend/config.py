@@ -6,7 +6,8 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/aiedu"
     JUDGE0_URL: str = "http://localhost:2358"
-    ANTHROPIC_API_KEY: str = ""
+    OPENAI_API_KEY: str = ""
+    ANTHROPIC_API_KEY: str = ""  # optional fallback; OpenAI used first
     SECRET_KEY: str = "changeme"
     ALLOWED_ORIGINS: list[str] = ["http://localhost:3000"]
 

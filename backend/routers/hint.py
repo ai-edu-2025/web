@@ -1,12 +1,13 @@
 """AI Hint endpoint.
 
 POST /hint — returns a conceptual hint only. Never reveals full solutions or working code.
+Uses OpenAI API (OPENAI_API_KEY).
 """
 
 from __future__ import annotations
 
-import anthropic
 from fastapi import APIRouter, Depends, HTTPException
+from openai import AsyncOpenAI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -38,7 +39,7 @@ Keep your response concise (2–4 sentences maximum).\
 
 @router.post("", response_model=HintResponse)
 async def get_hint(body: HintRequest, db: AsyncSession = Depends(get_db)):
-    if not settings.ANTHROPIC_API_KEY:
+    if not settings.OPENAI_API_KEY:
         raise HTTPException(status_code=503, detail="AI hint service not configured")
 
     result = await db.execute(select(Question).where(Question.id == body.question_id))
@@ -53,12 +54,14 @@ async def get_hint(body: HintRequest, db: AsyncSession = Depends(get_db)):
         user_content += f"\n\nMy current code:\n```\n{body.user_code}\n```"
     user_content += "\n\nPlease give me a conceptual hint."
 
-    client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
-    message = client.messages.create(
-        model="claude-sonnet-4-6",
+    client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+    response = await client.chat.completions.create(
+        model="gpt-4o-mini",
         max_tokens=256,
-        system=_SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user_content}],
+        messages=[
+            {"role": "system", "content": _SYSTEM_PROMPT},
+            {"role": "user", "content": user_content},
+        ],
     )
-
-    return HintResponse(hint=message.content[0].text)
+    hint_text = response.choices[0].message.content or ""
+    return HintResponse(hint=hint_text)

@@ -1,6 +1,6 @@
 """Tests for AI-generated unlimited quiz session endpoints.
 
-All Claude API calls are mocked — no real API key required.
+All OpenAI API calls are mocked — no real API key required.
 Session store is reset between tests via direct manipulation.
 """
 
@@ -65,11 +65,18 @@ MOCK_BATCH = json.dumps([
 ])
 
 
-def _mock_claude(json_body: str = MOCK_BATCH):
-    mock_msg = MagicMock()
-    mock_msg.content = [MagicMock(text=json_body)]
+def _mock_openai(json_body: str = MOCK_BATCH):
+    mock_choice = MagicMock()
+    mock_choice.message.content = json_body
+    mock_response = MagicMock()
+    mock_response.choices = [mock_choice]
+    mock_create = AsyncMock(return_value=mock_response)
+    mock_completions = MagicMock()
+    mock_completions.create = mock_create
+    mock_chat = MagicMock()
+    mock_chat.completions = mock_completions
     mock_client = MagicMock()
-    mock_client.messages.create.return_value = mock_msg
+    mock_client.chat = mock_chat
     return MagicMock(return_value=mock_client)
 
 
@@ -123,9 +130,9 @@ async def test_trigger_batch_returns_202(client):
     start = await client.post("/generate/session/start", json={"topic": "java"})
     session_id = start.json()["session_id"]
 
-    with patch("routers.generate.anthropic.Anthropic", _mock_claude()):
+    with patch("routers.generate.AsyncOpenAI", _mock_openai()):
         with patch("routers.generate.settings") as ms:
-            ms.ANTHROPIC_API_KEY = "test-key"
+            ms.OPENAI_API_KEY = "test-key"
             resp = await client.post(
                 f"/generate/session/{session_id}/trigger-batch",
                 json={"tag_performance": [], "recent_wrong_prompts": []},
@@ -147,7 +154,7 @@ async def test_trigger_batch_no_api_key_503(client):
     session_id = start.json()["session_id"]
 
     with patch("routers.generate.settings") as ms:
-        ms.ANTHROPIC_API_KEY = ""
+        ms.OPENAI_API_KEY = ""
         resp = await client.post(
             f"/generate/session/{session_id}/trigger-batch",
             json={"tag_performance": []},
@@ -162,9 +169,9 @@ async def test_trigger_batch_populates_queue(client):
     state = store.get_session(session_id)
 
     # Keep patches active while background task runs
-    with patch("routers.generate.anthropic.Anthropic", _mock_claude()):
+    with patch("routers.generate.AsyncOpenAI", _mock_openai()):
         with patch("routers.generate.settings") as ms:
-            ms.ANTHROPIC_API_KEY = "test-key"
+            ms.OPENAI_API_KEY = "test-key"
             await client.post(
                 f"/generate/session/{session_id}/trigger-batch",
                 json={"tag_performance": []},
@@ -184,7 +191,7 @@ async def test_next_returns_pending_when_queue_empty(client):
     session_id = start.json()["session_id"]
 
     with patch("routers.generate.settings") as ms:
-        ms.ANTHROPIC_API_KEY = ""  # prevent real batch trigger
+        ms.OPENAI_API_KEY = ""  # prevent real batch trigger
         with patch("routers.generate.asyncio.create_task"):
             resp = await client.get(f"/generate/session/{session_id}/next")
 
@@ -287,23 +294,22 @@ async def test_submit_unknown_session_404(client):
     assert resp.status_code == 404
 
 
-# ── Malformed Claude response ─────────────────────────────────────────────────
+# ── Malformed OpenAI response ─────────────────────────────────────────────────
 
 
-async def test_malformed_claude_json_handled_gracefully(client):
-    """If Claude returns garbage JSON, queue stays empty — no crash."""
+async def test_malformed_openai_json_handled_gracefully(client):
+    """If OpenAI returns garbage JSON, queue stays empty — no crash."""
     start = await client.post("/generate/session/start", json={"topic": "java"})
     session_id = start.json()["session_id"]
     state = store.get_session(session_id)
 
-    with patch("routers.generate.anthropic.Anthropic", _mock_claude("not json at all")):
+    with patch("routers.generate.AsyncOpenAI", _mock_openai("not json at all")):
         with patch("routers.generate.settings") as ms:
-            ms.ANTHROPIC_API_KEY = "test-key"
+            ms.OPENAI_API_KEY = "test-key"
             await client.post(
                 f"/generate/session/{session_id}/trigger-batch",
                 json={"tag_performance": []},
             )
-
-    await asyncio.sleep(0.1)
+            await asyncio.sleep(0.25)  # allow background task to finish (patch must stay active)
     assert len(state.ai_queue) == 0
     assert not state.generating

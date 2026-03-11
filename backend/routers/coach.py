@@ -2,14 +2,15 @@
 
 POST /coach — returns a performance summary and study resource recommendations.
 Never reveals quiz answers or correct choices.
+Uses OpenAI API (OPENAI_API_KEY).
 """
 
 from __future__ import annotations
 
 import json
 
-import anthropic
 from fastapi import APIRouter, HTTPException
+from openai import AsyncOpenAI
 
 from config import settings
 from schemas import CoachRequest, CoachResource, CoachResponse
@@ -45,7 +46,7 @@ Do not include any text outside the JSON object.\
 
 @router.post("", response_model=CoachResponse)
 async def get_coaching(body: CoachRequest) -> CoachResponse:
-    if not settings.ANTHROPIC_API_KEY:
+    if not settings.OPENAI_API_KEY:
         raise HTTPException(status_code=503, detail="AI coach service not configured")
 
     # Build performance table
@@ -68,15 +69,16 @@ async def get_coaching(body: CoachRequest) -> CoachResponse:
         + "\n\nPlease give me a performance summary and study recommendations."
     )
 
-    client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
-    message = client.messages.create(
-        model="claude-sonnet-4-6",
+    client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+    response = await client.chat.completions.create(
+        model="gpt-4o-mini",
         max_tokens=512,
-        system=_SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user_content}],
+        messages=[
+            {"role": "system", "content": _SYSTEM_PROMPT},
+            {"role": "user", "content": user_content},
+        ],
     )
-
-    raw = message.content[0].text.strip()
+    raw = (response.choices[0].message.content or "").strip()
 
     try:
         data = json.loads(raw)

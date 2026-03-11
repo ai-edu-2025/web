@@ -213,7 +213,7 @@ export function QuizSession({ topic, backHref }: { topic: string; backHref: stri
   const currentEntry = history[currentIndex] ?? null;
   const currentQuestion = currentEntry?.question ?? null;
   const currentResult = currentEntry?.result ?? null;
-  const currentAnswers = currentEntry?.selectedAnswers ?? selectedAnswers;
+  const currentAnswers = currentResult ? (currentEntry?.selectedAnswers ?? []) : selectedAnswers;
 
   const answeredCount = history.filter((h) => h.result !== null).length;
   const correctCount = history.filter((h) => h.result?.result === "correct").length;
@@ -376,7 +376,6 @@ export function QuizSession({ topic, backHref }: { topic: string; backHref: stri
 
       verdictTimerRef.current = setTimeout(() => {
         setVerdict(null);
-        advanceToNext();
       }, 1000);
     } catch {
       // leave unanswered

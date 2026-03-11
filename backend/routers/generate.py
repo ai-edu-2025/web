@@ -1,11 +1,12 @@
 """AI-generated unlimited adaptive quiz session endpoints.
 
 POST /generate/session/start          — seed DB questions + issue session_id
-POST /generate/session/{id}/trigger-batch — fire background Claude batch (202)
+POST /generate/session/{id}/trigger-batch — fire background OpenAI batch (202)
 GET  /generate/session/{id}/next      — pop next question (or pending)
 POST /generate/session/{id}/submit    — grade ephemeral question
 
 Correct answers are stored server-side ONLY — never sent in question payloads.
+Uses OpenAI API (OPENAI_API_KEY).
 """
 
 from __future__ import annotations
@@ -16,8 +17,8 @@ import random
 import uuid
 from collections import defaultdict
 
-import anthropic
 from fastapi import APIRouter, Depends, HTTPException
+from openai import AsyncOpenAI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -146,7 +147,7 @@ async def _generate_batch(
     tag_performance: list[TagPerformance],
     recent_wrong_prompts: list[str],
 ) -> None:
-    """Background task: call Claude, parse 5 questions, append to ai_queue."""
+    """Background task: call OpenAI, parse 5 questions, append to ai_queue."""
     try:
         # Build performance table
         perf_lines = [f"Topic: {topic}", "", "Tag performance:"]
@@ -169,15 +170,16 @@ async def _generate_batch(
 
         user_content = "\n".join(perf_lines) + used_section + wrong_section + "\n\nGenerate 5 questions."
 
-        client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
-        message = client.messages.create(
-            model="claude-sonnet-4-6",
+        client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        response = await client.chat.completions.create(
+            model="gpt-4o-mini",
             max_tokens=2048,
-            system=_GEN_SYSTEM,
-            messages=[{"role": "user", "content": user_content}],
+            messages=[
+                {"role": "system", "content": _GEN_SYSTEM},
+                {"role": "user", "content": user_content},
+            ],
         )
-
-        raw = message.content[0].text.strip()
+        raw = (response.choices[0].message.content or "").strip()
         questions = json.loads(raw)
         if not isinstance(questions, list):
             return
@@ -263,7 +265,7 @@ async def trigger_batch(
     state = get_session(session_id)
     if state is None:
         raise HTTPException(status_code=404, detail="Session not found")
-    if not settings.ANTHROPIC_API_KEY:
+    if not settings.OPENAI_API_KEY:
         raise HTTPException(status_code=503, detail="AI generation not configured")
 
     async with state.lock:

@@ -18,7 +18,7 @@ class SessionState:
     db_questions: list[dict] = field(default_factory=list)
     # AI-generated questions waiting to be served (correct_answer stripped before delivery)
     ai_queue: list[dict] = field(default_factory=list)
-    # True while a background Claude batch job is in flight
+    # True while a background AI batch job is in flight
     generating: bool = False
     # Prompts already shown — used for dedup
     used_prompts: set[str] = field(default_factory=set)
