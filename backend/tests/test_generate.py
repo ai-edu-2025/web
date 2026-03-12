@@ -123,6 +123,18 @@ async def test_start_respects_seed_limit(client):
     assert len(resp.json()["questions"]) <= 1
 
 
+async def test_start_accepts_seed_limit_up_to_50(client):
+    """Test mode can request up to 50 questions."""
+    resp = await client.post(
+        "/generate/session/start", json={"topic": "java", "seed_limit": 50}
+    )
+    assert resp.status_code == 200
+    questions = resp.json()["questions"]
+    assert len(questions) <= 50
+    # Topic may have fewer than 50; we just ensure backend accepts the request
+    assert len(questions) >= 1
+
+
 # ── POST /generate/session/{id}/trigger-batch ─────────────────────────────────
 
 

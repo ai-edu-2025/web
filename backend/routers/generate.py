@@ -227,7 +227,7 @@ async def start_session(
     seed_questions = await _weighted_sample(
         topic=body.topic,
         user_id=body.user_id,
-        limit=min(body.seed_limit, 10),
+        limit=min(body.seed_limit, 50),
         db=db,
     )
 
