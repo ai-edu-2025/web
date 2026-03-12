@@ -181,9 +181,20 @@ function SessionSummary({
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export function QuizSession({ topic, backHref }: { topic: string; backHref: string }) {
+export function QuizSession({
+  topic,
+  backHref,
+  mode = "training",
+  questionLimit,
+}: {
+  topic: string;
+  backHref: string;
+  mode?: "training" | "test";
+  questionLimit?: number;
+}) {
   const router = useRouter();
   const onBack = useCallback(() => router.push(backHref), [router, backHref]);
+  const isTestMode = mode === "test" && questionLimit != null;
 
   // Session state
   const [phase, setPhase] = useState<SessionPhase>("loading");
@@ -293,7 +304,11 @@ export function QuizSession({ topic, backHref }: { topic: string; backHref: stri
     fetch(`${API}/generate/session/start`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ topic, user_id: userId || null, seed_limit: 10 }),
+      body: JSON.stringify({
+        topic,
+        user_id: userId || null,
+        seed_limit: questionLimit ?? 10,
+      }),
     })
       .then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.json(); })
       .then((data: SessionStartResponse) => {
@@ -317,7 +332,7 @@ export function QuizSession({ topic, backHref }: { topic: string; backHref: stri
         setLoadError("Failed to load session. Please try again.");
         setPhase("error");
       });
-  }, [topic, userId, stopPolling]);
+  }, [topic, userId, stopPolling, questionLimit]);
 
   useEffect(() => {
     loadSession();
@@ -326,7 +341,7 @@ export function QuizSession({ topic, backHref }: { topic: string; backHref: stri
       if (verdictTimerRef.current) clearTimeout(verdictTimerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [topic]);
+  }, [topic, mode, questionLimit]);
 
   // ── Answer toggling ─────────────────────────────────────────────────────────
 
@@ -378,15 +393,26 @@ export function QuizSession({ topic, backHref }: { topic: string; backHref: stri
         subtopic: currentQuestion.subtopic,
       });
 
-      // After 5 answered questions (and every 5 after that), trigger a new batch
-      const newAnsweredCount = answeredCount + 1;
-      if (newAnsweredCount % 5 === 0) {
-        triggerBatch(sessionId, tagPerformance, recentWrongPrompts);
+      // Training mode only: after every 5 answered, trigger AI batch for more questions
+      if (!isTestMode) {
+        const newAnsweredCount = answeredCount + 1;
+        if (newAnsweredCount % 5 === 0) {
+          triggerBatch(sessionId, tagPerformance, recentWrongPrompts);
+        }
       }
 
-      verdictTimerRef.current = setTimeout(() => {
-        setVerdict(null);
-      }, 1000);
+      // Test mode: on last question, go to summary after showing verdict
+      const isLastQuestion = currentIndex === history.length - 1;
+      if (isTestMode && isLastQuestion) {
+        verdictTimerRef.current = setTimeout(() => {
+          setVerdict(null);
+          setPhase("summary");
+        }, 1500);
+      } else {
+        verdictTimerRef.current = setTimeout(() => {
+          setVerdict(null);
+        }, 1000);
+      }
     } catch {
       // leave unanswered
     } finally {
@@ -401,14 +427,14 @@ export function QuizSession({ topic, backHref }: { topic: string; backHref: stri
     const nextIndex = currentIndex + 1;
 
     if (nextIndex < history.length) {
-      // Still have DB seed questions buffered
       setCurrentIndex(nextIndex);
       setSelectedAnswers([]);
-    } else {
-      // Need an AI-generated question — poll
+    } else if (!isTestMode) {
+      // Training only: request AI-generated next question
       setPhase("pending");
       startPolling(sessionId);
     }
+    // Test mode: no more questions; Next is disabled on last question
   }
 
   function goTo(index: number) {
@@ -462,6 +488,7 @@ export function QuizSession({ topic, backHref }: { topic: string; backHref: stri
           answered={answeredCount}
           onFinish={() => { stopPolling(); setPhase("summary"); }}
           onAskCoach={() => setCoachOpen(true)}
+          showTotal={false}
         />
         <div className="flex flex-col items-center justify-center py-20 gap-3 text-gray-400">
           <svg className="h-6 w-6 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -489,6 +516,7 @@ export function QuizSession({ topic, backHref }: { topic: string; backHref: stri
         answered={answeredCount}
         onFinish={() => setPhase("summary")}
         onAskCoach={() => setCoachOpen(true)}
+        showTotal={isTestMode}
       />
 
       <div className="space-y-5 pt-4">
@@ -576,7 +604,7 @@ export function QuizSession({ topic, backHref }: { topic: string; backHref: stri
               </button>
             );
           })}
-          {phase === "quiz" && history.every((h) => h.result !== null) && (
+          {phase === "quiz" && !isTestMode && history.every((h) => h.result !== null) && (
             <span className="h-7 w-7 rounded-full bg-gray-100 text-xs font-semibold text-gray-400 flex items-center justify-center">+</span>
           )}
         </div>

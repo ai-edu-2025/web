@@ -13,14 +13,8 @@ export function TopicActivity({ topicSlug }: { topicSlug: string }) {
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
-      <div className="mb-4 flex items-center justify-between gap-4">
+      <div className="mb-4">
         <h2 className="text-lg font-semibold text-gray-900">Your activity</h2>
-        <Link
-          href={`/quiz/${topicSlug}/session`}
-          className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors shrink-0"
-        >
-          Start session →
-        </Link>
       </div>
       {history.length === 0 ? (
         <p className="text-sm text-gray-500">
@@ -67,6 +61,36 @@ export function TopicActivity({ topicSlug }: { topicSlug: string }) {
           ))}
         </ul>
       )}
+
+      <div className="mt-6 pt-6 border-t border-gray-200">
+        <h3 className="text-sm font-semibold text-gray-700 mb-3">Start session</h3>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href={`/quiz/${topicSlug}/session?mode=training`}
+            className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors"
+          >
+            Training — unlimited
+          </Link>
+          <Link
+            href={`/quiz/${topicSlug}/session?mode=test&count=10`}
+            className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+          >
+            Test — Quick 10
+          </Link>
+          <Link
+            href={`/quiz/${topicSlug}/session?mode=test&count=20`}
+            className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+          >
+            Test — Quick 20
+          </Link>
+          <Link
+            href={`/quiz/${topicSlug}/session?mode=test&count=50`}
+            className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+          >
+            Test — Big 50
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

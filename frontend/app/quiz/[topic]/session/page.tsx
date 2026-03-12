@@ -3,14 +3,26 @@ import { notFound } from "next/navigation";
 import { QuizSession } from "@/components/QuizSession";
 import { TOPICS } from "@/lib/topics";
 
+const TEST_COUNTS = [10, 20, 50] as const;
+
 export default async function SessionPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ topic: string }>;
+  searchParams: Promise<{ mode?: string; count?: string }>;
 }) {
   const { topic: slug } = await params;
+  const sp = await searchParams;
   const topic = TOPICS.find((t) => t.slug === slug);
   if (!topic) notFound();
+
+  const mode = sp.mode === "test" ? "test" : "training";
+  const countRaw = sp.count != null ? parseInt(sp.count, 10) : NaN;
+  const questionLimit =
+    mode === "test" && Number.isInteger(countRaw) && TEST_COUNTS.includes(countRaw as 10 | 20 | 50)
+      ? (countRaw as 10 | 20 | 50)
+      : undefined;
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -34,6 +46,8 @@ export default async function SessionPage({
         <QuizSession
           topic={slug}
           backHref={`/topics/${slug}`}
+          mode={mode}
+          questionLimit={questionLimit}
         />
       </div>
     </main>

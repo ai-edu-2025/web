@@ -7,6 +7,8 @@ interface SessionHeaderProps {
   answered: number;
   onFinish: () => void;
   onAskCoach: () => void;
+  /** When set (test mode), show "Question X of Y". When undefined (training), show "Question X" only. */
+  showTotal?: boolean;
 }
 
 export function SessionHeader({
@@ -16,6 +18,7 @@ export function SessionHeader({
   answered,
   onFinish,
   onAskCoach,
+  showTotal = false,
 }: SessionHeaderProps) {
   const pct = total > 0 ? Math.round(((currentIndex + 1) / total) * 100) : 0;
 
@@ -31,13 +34,11 @@ export function SessionHeader({
             </span>
           </div>
 
-          {/* Progress bar */}
+          {/* Progress: test mode shows "X of Y", training shows "X" only */}
           <div className="flex-1 space-y-0.5 min-w-0">
-            <div className="flex justify-between text-xs text-gray-400">
-              <span>
-                Question {currentIndex + 1} of {total}
-              </span>
-              <span>{pct}%</span>
+            <div className="text-xs text-gray-400">
+              Question {currentIndex + 1}
+              {showTotal ? ` of ${total}` : ""}
             </div>
             <div className="h-1.5 w-full rounded-full bg-gray-200">
               <div
